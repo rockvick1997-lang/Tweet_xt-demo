@@ -5,8 +5,8 @@ plaintext data. It shows a login page. A scheduled GitHub Actions job in the pri
 repository scrapes X, encrypts the result with your passphrase, and commits only the ciphertext
 here. The page decrypts it in your browser.
 
-The order below matters: the passphrase check comes first, because it is what opens the dashboard
-so the Credentials panel can format your cookie secret for you.
+The order below matters: the passphrase check comes first, because it is what opens the dashboard so
+you can read the setup steps inside it.
 
 ## 1. `X_DATA_PASSPHRASE`: the passphrase that encrypts everything
 
@@ -40,26 +40,28 @@ It needs only the two secrets above.
 Then open <https://rockvick1997-lang.github.io/Tweet_xt-demo/>, type the passphrase and press
 **Unlock**. The dashboard opens with empty views, which is expected: no scrape has run yet.
 
-## 4. `X_ACCOUNTS`: your X cookies, built by the dashboard
+## 4. `X_ACCOUNTS`: your X cookies
 
-With the dashboard unlocked, open the **Credentials** tab: type the handle, `auth_token` and `ct0`,
-press **Build the secret value**, press **Copy**. That gives you the exact JSON the workflow reads.
-The panel stores nothing and sends nothing; it only formats the value.
-
-Back in the **private** `Tweet_xt` repo: **Settings → Secrets and variables → Actions → New
-repository secret**. Name it `X_ACCOUNTS` and paste the value:
+The dashboard does not take cookies, and it should not: `auth_token` plus `ct0` is full access to
+the X account, and a public page is not a safe place to type them. Build the value yourself in a
+text editor on your own machine. The Credentials tab in the dashboard shows the exact shape:
 
 ```json
 [{"username": "your_handle", "cookies": "auth_token=...; ct0=..."}]
 ```
 
-More than one account is fine, and more is better for rate limits: add another object to the list.
 The cookies are the ones from a browser where you are signed in to x.com: DevTools → Application →
-Cookies → `https://x.com` → copy the values of `auth_token` and `ct0`.
+Cookies → `https://x.com` → copy the values of `auth_token` and `ct0`. Keep the `name=value;
+name=value` form, separated by `; `. Save the file somewhere private.
+
+More than one account is fine, and more is better for rate limits: add another object to the list.
+
+Back in the **private** `Tweet_xt` repo: **Settings → Secrets and variables → Actions → New
+repository secret**. Name it `X_ACCOUNTS` and paste the value.
 
 Treat those two cookies as your password. Anyone holding them is signed in as you, and signing out
-of x.com invalidates them. They belong in the repository secret and nowhere else: not in this page,
-not in chat, not in a file in either repository.
+of x.com invalidates them. They belong in the repository secret and nowhere else: not in the demo
+page, not in chat, not in a file in either repository.
 
 ## 5. Check what gets scraped (optional)
 

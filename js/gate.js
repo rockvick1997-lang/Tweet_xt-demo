@@ -144,7 +144,7 @@ export function show() {
     if (note) {
       note.hidden = false;
       note.textContent =
-        "Set X_DATA_PASSPHRASE and DEMO_PUSH_TOKEN in the private repository, then run the Publish passphrase check workflow. It publishes data/check.enc.json, which lets this page verify your passphrase and open the dashboard so you can build your X_ACCOUNTS secret here.";
+        "Set X_DATA_PASSPHRASE and DEMO_PUSH_TOKEN in the private repository, then run the Publish passphrase check workflow. It publishes data/check.enc.json, which lets this page verify your passphrase and open the dashboard so you can read the setup steps.";
     }
     return;
   }
@@ -156,7 +156,7 @@ export function show() {
   if (current === "check") {
     if (text) {
       text.textContent =
-        "No records have been published yet. Your passphrase opens the dashboard now so you can set up the cookies secret; Results and Analytics fill in after the first scrape.";
+        "No records have been published yet. Your passphrase opens the dashboard now so you can read the setup steps and the exact secret format; Results and Analytics fill in after the first scrape.";
     }
     if (note) {
       note.hidden = false;

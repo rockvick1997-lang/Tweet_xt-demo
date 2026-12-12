@@ -233,41 +233,46 @@
       <section class="view" id="view-credentials" role="tabpanel" aria-labelledby="tab-credentials" tabindex="0" hidden>
         <div class="card">
           <div class="card-head">
-            <h2>X cookies → the <code>X_ACCOUNTS</code> secret</h2>
-            <p class="hint">Build the exact value the workflow reads, then paste it into the repository
-            secret yourself.</p>
+            <h2>The <code>X_ACCOUNTS</code> secret</h2>
+            <p class="hint">What the workflow reads, and where it has to be typed. Not on this page.</p>
           </div>
 
-          <div class="cred-grid">
-            <label for="cred-user">Handle
-              <input id="cred-user" type="text" autocomplete="off" spellcheck="false" placeholder="your_handle">
-            </label>
-            <label for="cred-auth">auth_token
-              <input id="cred-auth" type="password" autocomplete="off" spellcheck="false">
-            </label>
-            <label for="cred-ct0">ct0
-              <input id="cred-ct0" type="password" autocomplete="off" spellcheck="false">
-            </label>
-          </div>
+          <p>The workflow builds its account pool from one repository secret, <code>X_ACCOUNTS</code>.
+          Its value is a JSON list of accounts, each with a handle and a cookie string:</p>
 
-          <div class="form-actions">
-            <button type="button" class="btn" id="cred-build">Build the secret value</button>
-            <button type="button" class="btn ghost" id="cred-copy" disabled>Copy</button>
-            <button type="button" class="btn ghost" id="cred-clear">Clear</button>
-            <p class="status" id="cred-status" role="status"></p>
-          </div>
+          <pre class="snippet">[
+  {
+    "username": "your_handle",
+    "cookies": "auth_token=...; ct0=..."
+  }
+]</pre>
 
-          <label class="cred-out-label" for="cred-out">Value for the <code>X_ACCOUNTS</code> secret</label>
-          <textarea id="cred-out" readonly rows="3" spellcheck="false" hidden></textarea>
+          <p>More than one account is fine, and more is better for rate limits: add another object to
+          the list.</p>
 
-          <p class="warn-note"><strong>Nothing here is stored, sent or logged.</strong> The three fields
-          live in this page's memory only, are cleared when you press Lock or Clear, and this page makes
-          no network request with them. Copy the value and paste it into the secret on GitHub, which is
-          the only place it should ever exist.</p>
+          <p><strong>Build that value in a text editor on your own machine.</strong> This page has no
+          cookie fields and should not have any: <code>auth_token</code> plus <code>ct0</code> is full
+          access to the X account, and anything typed here would pass through a public page that anyone
+          with write access to this repository could change.</p>
+
+          <ol class="plain-list">
+            <li>In a browser signed in to x.com: DevTools → Application → Cookies → <code>https://x.com</code>.</li>
+            <li>Copy the values of <code>auth_token</code> and <code>ct0</code>.</li>
+            <li>Put them into the JSON above in your editor, in the
+            <code>name=value; name=value</code> form shown, and save it somewhere private.</li>
+            <li>GitHub → the private <code>Tweet_xt</code> repository → Settings → Secrets and
+            variables → Actions → New repository secret → name it <code>X_ACCOUNTS</code> and paste
+            the value.</li>
+          </ol>
+
+          <p class="warn-note"><strong>Treat those two cookies as your password.</strong> Anyone holding
+          them is signed in as you, and signing out of x.com invalidates them. They belong in the
+          repository secret and nowhere else: not on this page, not in chat, not in a file in either
+          repository.</p>
 
           <p class="hint"><a href="https://github.com/rockvick1997-lang/Tweet_xt/settings/secrets/actions"
             target="_blank" rel="noreferrer noopener">Open the Actions secrets page for Tweet_xt</a>
-            · how to find the two cookies: <code>SETUP_ACTIONS.md</code> in the public repo.</p>
+            · the full setup order: <code>SETUP_ACTIONS.md</code> in this repository.</p>
         </div>
       </section>
 

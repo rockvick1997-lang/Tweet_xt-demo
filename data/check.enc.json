@@ -1,5 +1,14 @@
 {
-  "v": 1,
-  "status": "empty",
-  "note": "Placeholder. The Publish passphrase check workflow overwrites this with a small AES-256-GCM ciphertext."
+ "v": 1,
+ "alg": "AES-256-GCM",
+ "kdf": {
+  "name": "PBKDF2-HMAC-SHA256",
+  "iterations": 600000,
+  "salt": "sXx93mfuLULzzv/m8dvTTA=="
+ },
+ "nonce": "vPwNoJ5n/ZjdSOai",
+ "aad": "tweet_xt-latest-v1",
+ "ciphertext": "13im+BddNyQu2SEVaq1aBLIIqb0XDDrkvrqOw0MY4P2LPw71/33uE1ke3gfjA9zRp6ojPRDpoDwMooF9",
+ "encrypted_at": "2026-12-12T08:40:04+00:00",
+ "plaintext_bytes": 44
 }

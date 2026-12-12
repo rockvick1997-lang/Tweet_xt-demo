@@ -1034,50 +1034,17 @@ body.locked .gate { display: flex; }
   border-top: 1px solid var(--line);
 }
 
-/* -------------------------------------------------------- credentials panel */
-.cred-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-  gap: var(--s3);
-  margin: var(--s3) 0 var(--s2);
-}
-.cred-grid label {
-  display: block;
-  font-size: var(--fs-xs);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--dim);
-}
-.cred-grid input {
-  width: 100%;
-  margin-top: 6px;
-  padding: 9px 10px;
+/* ------------------------------------------------------------ secret format */
+.snippet {
+  margin: var(--s3) 0;
+  padding: var(--s3) var(--s4);
   border-radius: var(--radius-sm);
   border: 1px solid var(--line);
   background: #0b0d12;
   color: var(--text);
-  font: var(--fs-base)/1.4 var(--font);
-}
-.cred-grid input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-.cred-out-label {
-  display: block;
-  font-size: var(--fs-xs);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--dim);
-  margin: var(--s4) 0 0;
-}
-#cred-out {
-  width: 100%;
-  margin-top: 6px;
-  padding: 10px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--line);
-  background: #0b0d12;
-  color: var(--text);
-  font: var(--fs-xs)/1.6 var(--mono);
-  word-break: break-all;
-  resize: vertical;
+  font: var(--fs-xs)/1.7 var(--mono);
+  overflow-x: auto;
+  white-space: pre;
 }
 .warn-note {
   border-left: 2px solid var(--warn);
@@ -1090,3 +1057,7 @@ body.locked .gate { display: flex; }
 @media (max-width: 560px) {
   .gate-card { padding: var(--s5) var(--s4); }
 }
+
+/* credentials tab: a little air between its paragraphs */
+#view-credentials .card p { margin: 0 0 var(--s3); }
+#view-credentials .card ol { margin-top: 0; }

@@ -7,7 +7,6 @@ import { state, VIEWS, setView, subscribe } from "./js/state.js";
 import * as data from "./js/data.js";
 import * as results from "./js/results.js";
 import * as analytics from "./js/analytics.js";
-import * as credentials from "./js/credentials.js";
 import * as gate from "./js/gate.js";
 import * as session from "./js/session.js";
 
@@ -15,7 +14,7 @@ const TITLES = {
   data: ["Data source", "Where these records come from and when they last landed."],
   results: ["Results", "Sort, filter and expand the loaded records."],
   analytics: ["Analytics", "What the loaded records add up to."],
-  credentials: ["Credentials", "Build the X_ACCOUNTS secret value without storing it anywhere."],
+  credentials: ["Credentials", "The X_ACCOUNTS secret: what it looks like and where it is typed."],
   accounts: ["Accounts", "Account pool health, without exposing cookies."],
   watch: ["Watch", "Poll handles on an interval and email new posts."],
 };
@@ -97,7 +96,6 @@ function unlock(payload, { shell = false } = {}) {
 
 async function lock() {
   session.clear();
-  credentials.clearFields();
   data.reset();
   updateNavCount();
   state.view = "data";
@@ -112,7 +110,6 @@ async function boot() {
   wireNav();
   results.init();
   analytics.init();
-  credentials.init();
 
   subscribe((scope) => {
     if (scope === "records") {

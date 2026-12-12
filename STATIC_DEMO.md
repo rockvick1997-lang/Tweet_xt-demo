@@ -49,7 +49,7 @@ The shell of this site is public. The records are not.
 | Downloads | JSONL, CSV and JSON, built in the browser from the loaded records. |
 | Analytics | Every tab, computed from the loaded records: activity, engagement, entities, content, geo. |
 | Data source | Last updated, record count, the query, a link to the Actions run that wrote the file, and how the pipeline works. |
-| Credentials | Behind the login: formats a handle plus `auth_token` and `ct0` into the exact `X_ACCOUNTS` value, with a copy button and a link to the repo's secret settings. Stores nothing, sends nothing. |
+| Credentials | Behind the login: the exact `X_ACCOUNTS` JSON shape, where to find the two cookies, and where the value is pasted. No input fields: a public page does not take session cookies. |
 | Assets | Every path is relative, so the site works from `https://<user>.github.io/<repo>/`. |
 
 ## What is intentionally unavailable
@@ -94,9 +94,7 @@ app.js                     entry point: gate first, then navigation and hash rou
 js/api.js                  reads data/latest.enc.json, relative to the page
 js/crypto.js               PBKDF2 + AES-GCM decryption with WebCrypto
 js/session.js              the unlocked payload, in sessionStorage only
-js/gate.js                 the login screen: no-data, wrong-passphrase and unlock states
-js/data.js                 the Data source view and the top-bar status
-js/credentials.js          formats the X_ACCOUNTS value, stores nothing
+js/gate.js                 the login screen: no-data, wrong-passphrase and unlock statesjs/data.js                 the Data source view and the top-bar status
 js/state.js                the shared state object
 js/dom.js                  esc(), element builders, formatters, dates, downloads
 js/charts.js               bars, columns, heatmap, donut, stacked bar, SVG scatter
