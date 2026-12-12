@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Tweet_xt — analytics</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 18 9 8l4 6 3.5-4.5L21 18' fill='none' stroke='%234b9fff' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M3 18 9 8l4 6 3.5-4.5L21 18" fill="none" stroke="currentColor" stroke-width="1.7"
+              stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="9" cy="8" r="1.6" fill="currentColor"/>
+      </svg>
+      <span class="brand-name">Tweet_xt</span>
+    </div>
+
+    <nav class="nav" id="nav" role="tablist" aria-label="Views" aria-orientation="vertical">
+      <button class="nav-item" type="button" role="tab" id="tab-scrape" data-view="scrape"
+              aria-controls="view-scrape" aria-selected="true" tabindex="0">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h9m0 0-3.5-3.5M14 12l-3.5 3.5M18 5v14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>Scrape</span>
+      </button>
+      <button class="nav-item" type="button" role="tab" id="tab-results" data-view="results"
+              aria-controls="view-results" aria-selected="false" tabindex="-1">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 6h16M4 12h16M4 18h10" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        <span>Results</span>
+        <span class="nav-count" id="nav-count" hidden>0</span>
+      </button>
+      <button class="nav-item" type="button" role="tab" id="tab-analytics" data-view="analytics"
+              aria-controls="view-analytics" aria-selected="false" tabindex="-1">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 19V9m5 10V5m5 14v-7m5 7V8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        <span>Analytics</span>
+      </button>
+      <button class="nav-item" type="button" role="tab" id="tab-accounts" data-view="accounts"
+              aria-controls="view-accounts" aria-selected="false" tabindex="-1">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="3" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M3.5 19c.7-3 3-4.5 5.5-4.5S13.8 16 14.5 19M16 7.5a2.5 2.5 0 0 1 0 5M17.5 14.8c1.7.5 2.8 1.9 3.2 4.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        <span>Accounts</span>
+      </button>
+      <button class="nav-item" type="button" role="tab" id="tab-watch" data-view="watch"
+              aria-controls="view-watch" aria-selected="false" tabindex="-1">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2.8 12S6 6.5 12 6.5 21.2 12 21.2 12 18 17.5 12 17.5 2.8 12 2.8 12Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="12" cy="12" r="2.6" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>
+        <span>Watch</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-foot">
+      <p class="foot-note">Static demo<span> · sample data</span></p>
+    </div>
+  </aside>
+
+  <div class="shell">
+    <header class="topbar">
+      <div class="topbar-title">
+        <h1 id="view-title">Scrape</h1>
+        <p id="view-sub">Run a job and watch records arrive.</p>
+      </div>
+      <div class="job-strip">
+        <span class="dot idle" id="job-dot" aria-hidden="true"></span>
+        <span class="job-label" id="job-label" aria-live="polite">Static demo · loading sample data…</span>
+      </div>
+    </header>
+
+    <div class="banner" role="status">
+      <strong>Static demo.</strong> This page is sample data only: there is no backend behind it, so
+      nothing here scrapes, watches or sends mail. Results and Analytics are computed in your browser
+      from two synthetic fixtures that ship with the site.
+    </div>
+
+    <main id="main">
+
+      <!-- ------------------------------------------------------------ scrape -->
+      <section class="view" id="view-scrape" role="tabpanel" aria-labelledby="tab-scrape" tabindex="0">
+        <div class="card">
+          <div class="card-head">
+            <h2>Sample data</h2>
+            <p class="hint">Two synthetic fixtures, loaded when the page opens.</p>
+          </div>
+          <p>Results and Analytics are computed in the browser from these records. Nothing here contacts
+          x.com, uses an account, starts a job or queues one, so there is no scrape form to fill in and no
+          progress bar to watch. The scrape form and its job runner, the account pool and doctor report,
+          and the watcher with its email digests all need <code>python app.py</code> plus a twscrape
+          account pool, which is what the Flask app in the repo runs.</p>
+          <div class="form-actions">
+            <button type="button" class="btn" id="load-demo" aria-pressed="true">Sample tweets</button>
+            <button type="button" class="btn ghost" id="load-demo-profiles" aria-pressed="false">Sample profiles</button>
+            <p class="status" id="demo-status" role="status">Loading the sample fixtures…</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ----------------------------------------------------------- results -->
+      <section class="view" id="view-results" role="tabpanel" aria-labelledby="tab-results" tabindex="0" hidden>
+        <div class="card">
+          <div class="toolbar">
+            <label class="field-inline">
+              <span class="sr-only">Filter records</span>
+              <input type="search" id="res-search" placeholder="Filter records…" autocomplete="off">
+            </label>
+
+            <details class="picker" id="col-picker">
+              <summary class="btn ghost sm">Columns</summary>
+              <div class="menu" id="col-menu" role="group" aria-label="Visible columns"></div>
+            </details>
+
+            <label class="field-inline">
+              <span>Rows</span>
+              <select id="res-per">
+                <option value="25">25</option>
+                <option value="50">50</option>
+                <option value="100">100</option>
+              </select>
+            </label>
+
+            <div class="spacer"></div>
+
+            <div class="dl" role="group" aria-label="Download results">
+              <button type="button" class="btn ghost sm" data-format="jsonl" id="dl-jsonl">JSONL</button>
+              <button type="button" class="btn ghost sm" data-format="csv" id="dl-csv">CSV</button>
+              <button type="button" class="btn ghost sm" data-format="json" id="dl-json">JSON</button>
+            </div>
+          </div>
+
+          <p class="meta-line" id="res-meta">No records loaded.</p>
+          <div class="geo-report" id="geo-report" hidden></div>
+
+          <div class="table-wrap">
+            <table id="results-table" class="data-table" hidden>
+              <caption class="sr-only">Scraped records</caption>
+              <thead></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+
+          <div class="empty-state" id="res-empty">
+            <p class="empty-title">Nothing here yet</p>
+            <p>The sample data did not load. Check that <code>fixtures/</code> sits next to <code>index.html</code>.</p>
+          </div>
+
+          <div class="pager" id="res-pager" hidden>
+            <button type="button" class="btn ghost sm" id="page-prev">Previous</button>
+            <span class="meta" id="page-info">Page 1 of 1</span>
+            <button type="button" class="btn ghost sm" id="page-next">Next</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- --------------------------------------------------------- analytics -->
+      <section class="view" id="view-analytics" role="tabpanel" aria-labelledby="tab-analytics" tabindex="0" hidden>
+        <div class="kpis" id="kpis"></div>
+        <div class="tabs" role="tablist" aria-label="Analytics sections" id="an-tabs"></div>
+        <div id="an-body" class="an-body"></div>
+      </section>
+
+      <!-- ---------------------------------------------------------- accounts -->
+      <section class="view" id="view-accounts" role="tabpanel" aria-labelledby="tab-accounts" tabindex="0" hidden>
+        <div class="card">
+          <div class="card-head">
+            <h2>Account pool</h2>
+            <p class="hint">The pool lives in <code>accounts.db</code> on the machine running the Flask app.</p>
+          </div>
+          <div class="empty-state" id="pool-empty">
+            <p class="empty-title">No account pool in a static build</p>
+            <p>A static site has no <code>accounts.db</code> and no process to read it, so there is no pool
+            status to show here and nothing that could touch a cookie. Run <code>python app.py</code> from
+            the repo for the pool cards and the doctor report.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ------------------------------------------------------------- watch -->
+      <section class="view" id="view-watch" role="tabpanel" aria-labelledby="tab-watch" tabindex="0" hidden>
+        <div class="card">
+          <div class="card-head row-between">
+            <div>
+              <h2>Watch &amp; email</h2>
+              <p class="hint">The watcher polls handles on an interval and emails new posts.</p>
+            </div>
+            <span class="pill" id="watch-pill">not available</span>
+          </div>
+          <div class="empty-state">
+            <p class="empty-title">Nothing to watch here</p>
+            <p>The watcher runs inside the Flask process and needs SMTP settings plus a twscrape account
+            pool. A static page has neither, so this view has no Start button, no check-now and no live
+            log: a control that looks live but cannot do anything would be worse than no control at all.
+            Run <code>python app.py</code> from the repo for the working panel.</p>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <footer class="footer">
+      <p><strong>Sample data only.</strong> The scraper, the watcher and the account pool run in the
+      Flask app in the repo, against public data only — automated collection is against x.com's ToS.</p>
+    </footer>
+  </div>
+</div>
+
+<div id="chart-tip" class="chart-tip" role="status" aria-live="polite" hidden></div>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
