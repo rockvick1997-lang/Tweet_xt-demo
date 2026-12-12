@@ -293,7 +293,7 @@ export function render() {
     body.append(h("div", { class: "card" },
       h("div", { class: "empty-state" },
         h("p", { class: "empty-title", text: "No records to analyse" }),
-        h("p", { text: "Run a scrape, or load the demo data from the Scrape view." }))));
+        h("p", { text: "The encrypted file has no records in it yet. Analytics fill in after the next scheduled scrape." }))));
     return;
   }
 

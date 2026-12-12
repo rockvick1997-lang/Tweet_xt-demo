@@ -1,0 +1,5 @@
+{
+  "v": 1,
+  "status": "empty",
+  "note": "Placeholder. The scheduled job overwrites this file with AES-256-GCM ciphertext."
+}

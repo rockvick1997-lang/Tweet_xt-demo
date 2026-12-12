@@ -8,8 +8,40 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 18 9 8l4 6 3.5-4.5L21 18' fill='none' stroke='%234b9fff' stroke-width='2'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="app.css">
 </head>
-<body>
+<body class="locked">
 <a class="skip-link" href="#main">Skip to content</a>
+
+<!-- --------------------------------------------------------------- login gate -->
+<div class="gate" id="gate">
+  <div class="gate-card">
+    <div class="gate-brand">
+      <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M3 18 9 8l4 6 3.5-4.5L21 18" fill="none" stroke="currentColor" stroke-width="1.7"
+              stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="9" cy="8" r="1.6" fill="currentColor"/>
+      </svg>
+      <span class="brand-name">Tweet_xt</span>
+    </div>
+
+    <h1 id="gate-title">Unlock the dashboard</h1>
+    <p class="gate-text" id="gate-text">This page is public and anyone can read its HTML. The records
+    are not: they are encrypted with your passphrase, and the decryption happens in this tab.</p>
+
+    <form id="gate-form" autocomplete="off">
+      <label class="gate-label" for="gate-pass">Passphrase</label>
+      <input type="password" id="gate-pass" name="passphrase" autocomplete="current-password"
+             spellcheck="false" autocapitalize="off" required>
+      <button type="submit" class="btn" id="gate-submit">Unlock</button>
+    </form>
+
+    <p class="gate-error" id="gate-error" role="alert" hidden></p>
+    <p class="gate-note" id="gate-nodata" hidden></p>
+
+    <p class="gate-foot">AES-256-GCM, with the key derived from your passphrase by PBKDF2-SHA256.
+    The passphrase is never sent anywhere and never stored; the unlocked records live in this tab's
+    sessionStorage until you lock or close it.</p>
+  </div>
+</div>
 
 <div class="app">
   <aside class="sidebar">
@@ -23,10 +55,10 @@
     </div>
 
     <nav class="nav" id="nav" role="tablist" aria-label="Views" aria-orientation="vertical">
-      <button class="nav-item" type="button" role="tab" id="tab-scrape" data-view="scrape"
-              aria-controls="view-scrape" aria-selected="true" tabindex="0">
+      <button class="nav-item" type="button" role="tab" id="tab-data" data-view="data"
+              aria-controls="view-data" aria-selected="true" tabindex="0">
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h9m0 0-3.5-3.5M14 12l-3.5 3.5M18 5v14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        <span>Scrape</span>
+        <span>Data</span>
       </button>
       <button class="nav-item" type="button" role="tab" id="tab-results" data-view="results"
               aria-controls="view-results" aria-selected="false" tabindex="-1">
@@ -38,6 +70,11 @@
               aria-controls="view-analytics" aria-selected="false" tabindex="-1">
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 19V9m5 10V5m5 14v-7m5 7V8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
         <span>Analytics</span>
+      </button>
+      <button class="nav-item" type="button" role="tab" id="tab-credentials" data-view="credentials"
+              aria-controls="view-credentials" aria-selected="false" tabindex="-1">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15.5 8.5a3.5 3.5 0 1 0-3.2 3.49L8 16.3V19h2.7l1-1h2v-2h2l1.3-1.3a3.5 3.5 0 0 0-1.5-6.2Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+        <span>Credentials</span>
       </button>
       <button class="nav-item" type="button" role="tab" id="tab-accounts" data-view="accounts"
               aria-controls="view-accounts" aria-selected="false" tabindex="-1">
@@ -52,47 +89,76 @@
     </nav>
 
     <div class="sidebar-foot">
-      <p class="foot-note">Static demo<span> · sample data</span></p>
+      <p class="foot-note">GitHub Actions<span> · data/latest.enc.json</span></p>
     </div>
   </aside>
 
   <div class="shell">
     <header class="topbar">
       <div class="topbar-title">
-        <h1 id="view-title">Scrape</h1>
-        <p id="view-sub">Run a job and watch records arrive.</p>
+        <h1 id="view-title">Data source</h1>
+        <p id="view-sub">Where these records come from, and when they last landed.</p>
       </div>
       <div class="job-strip">
         <span class="dot idle" id="job-dot" aria-hidden="true"></span>
-        <span class="job-label" id="job-label" aria-live="polite">Static demo · loading sample data…</span>
+        <span class="job-label" id="job-label" aria-live="polite">Loading data/latest.enc.json…</span>
+        <button type="button" class="btn ghost sm" id="lock-btn">Lock</button>
       </div>
     </header>
 
     <div class="banner" role="status">
-      <strong>Static demo.</strong> This page is sample data only: there is no backend behind it, so
-      nothing here scrapes, watches or sends mail. Results and Analytics are computed in your browser
-      from two synthetic fixtures that ship with the site.
+      <strong>Public page, encrypted data.</strong> The records are AES-256-GCM encrypted and
+      decrypted in this tab with your passphrase. Every number here is computed in the browser from
+      that one file. There is no server behind the page, so nothing here scrapes, watches or sends mail.
     </div>
 
     <main id="main">
 
-      <!-- ------------------------------------------------------------ scrape -->
-      <section class="view" id="view-scrape" role="tabpanel" aria-labelledby="tab-scrape" tabindex="0">
+      <!-- -------------------------------------------------------------- data -->
+      <section class="view" id="view-data" role="tabpanel" aria-labelledby="tab-data" tabindex="0">
+        <div class="card">
+          <div class="card-head row-between">
+            <div>
+              <h2>Where this data comes from</h2>
+              <p class="hint">A scheduled GitHub Actions job scrapes X and publishes
+              <code>data/latest.enc.json</code>, encrypted, to this repository.</p>
+            </div>
+            <button type="button" class="btn ghost sm" id="data-refresh">Reload</button>
+          </div>
+
+          <dl class="facts">
+            <dt>Last updated</dt><dd id="data-updated">never</dd>
+            <dt>Records</dt><dd id="data-count">0 records</dd>
+            <dt>Query</dt><dd id="data-query">—</dd>
+            <dt>Written by</dt><dd id="data-run">—</dd>
+            <dt>File</dt><dd><code>data/latest.enc.json</code> · AES-256-GCM, decrypted in this tab</dd>
+          </dl>
+
+          <p class="status" id="data-status" role="status">Loading data/latest.json…</p>
+        </div>
+
         <div class="card">
           <div class="card-head">
-            <h2>Sample data</h2>
-            <p class="hint">Two synthetic fixtures, loaded when the page opens.</p>
+            <h2>How it works</h2>
+            <p class="hint">Three steps, none of them on this page.</p>
           </div>
-          <p>Results and Analytics are computed in the browser from these records. Nothing here contacts
-          x.com, uses an account, starts a job or queues one, so there is no scrape form to fill in and no
-          progress bar to watch. The scrape form and its job runner, the account pool and doctor report,
-          and the watcher with its email digests all need <code>python app.py</code> plus a twscrape
-          account pool, which is what the Flask app in the repo runs.</p>
-          <div class="form-actions">
-            <button type="button" class="btn" id="load-demo" aria-pressed="true">Sample tweets</button>
-            <button type="button" class="btn ghost" id="load-demo-profiles" aria-pressed="false">Sample profiles</button>
-            <p class="status" id="demo-status" role="status">Loading the sample fixtures…</p>
-          </div>
+          <ol class="plain-list">
+            <li>The <strong>Scrape to demo site</strong> workflow in the private <code>Tweet_xt</code>
+            repository runs on a schedule, and on demand from the Actions tab.</li>
+            <li>It builds an <code>accounts.db</code> from the <code>X_ACCOUNTS</code> repository secret,
+            runs <code>xscrape.py</code> with the query in <code>scrape_config.json</code>, and turns the
+            result into the record shape this dashboard reads.</li>
+            <li>It encrypts the result with the <code>X_DATA_PASSPHRASE</code> secret and commits it
+            here as <code>data/latest.enc.json</code>, which redeploys this page. Plaintext records are
+            never published. Nothing is fetched live: this page only ever reads that one file.</li>
+          </ol>
+          <p><strong>Your X cookies are never on this page.</strong> This site is public, so anything typed
+          into it would be readable by anyone who opens it, and an X cookie is full access to the account.
+          The cookies live only in GitHub Actions secrets: encrypted, masked in logs, and never written
+          into the repository or into this page. There is deliberately no cookie, token or password field
+          here, and nothing on this page is saved to <code>localStorage</code>.</p>
+          <p class="hint">Setup steps for the secrets and the first run are in
+          <code>SETUP_ACTIONS.md</code> in this repository.</p>
         </div>
       </section>
 
@@ -140,8 +206,9 @@
           </div>
 
           <div class="empty-state" id="res-empty">
-            <p class="empty-title">Nothing here yet</p>
-            <p>The sample data did not load. Check that <code>fixtures/</code> sits next to <code>index.html</code>.</p>
+            <p class="empty-title">No records yet</p>
+            <p>No scrape has published records to <code>data/latest.json</code>. Open <strong>Data</strong>
+            for the run details. The table fills in by itself after the first successful run.</p>
           </div>
 
           <div class="pager" id="res-pager" hidden>
@@ -157,6 +224,48 @@
         <div class="kpis" id="kpis"></div>
         <div class="tabs" role="tablist" aria-label="Analytics sections" id="an-tabs"></div>
         <div id="an-body" class="an-body"></div>
+      </section>
+
+      <!-- ------------------------------------------------------- credentials -->
+      <section class="view" id="view-credentials" role="tabpanel" aria-labelledby="tab-credentials" tabindex="0" hidden>
+        <div class="card">
+          <div class="card-head">
+            <h2>X cookies → the <code>X_ACCOUNTS</code> secret</h2>
+            <p class="hint">Build the exact value the workflow reads, then paste it into the repository
+            secret yourself.</p>
+          </div>
+
+          <div class="cred-grid">
+            <label for="cred-user">Handle
+              <input id="cred-user" type="text" autocomplete="off" spellcheck="false" placeholder="your_handle">
+            </label>
+            <label for="cred-auth">auth_token
+              <input id="cred-auth" type="password" autocomplete="off" spellcheck="false">
+            </label>
+            <label for="cred-ct0">ct0
+              <input id="cred-ct0" type="password" autocomplete="off" spellcheck="false">
+            </label>
+          </div>
+
+          <div class="form-actions">
+            <button type="button" class="btn" id="cred-build">Build the secret value</button>
+            <button type="button" class="btn ghost" id="cred-copy" disabled>Copy</button>
+            <button type="button" class="btn ghost" id="cred-clear">Clear</button>
+            <p class="status" id="cred-status" role="status"></p>
+          </div>
+
+          <label class="cred-out-label" for="cred-out">Value for the <code>X_ACCOUNTS</code> secret</label>
+          <textarea id="cred-out" readonly rows="3" spellcheck="false" hidden></textarea>
+
+          <p class="warn-note"><strong>Nothing here is stored, sent or logged.</strong> The three fields
+          live in this page's memory only, are cleared when you press Lock or Clear, and this page makes
+          no network request with them. Copy the value and paste it into the secret on GitHub, which is
+          the only place it should ever exist.</p>
+
+          <p class="hint"><a href="https://github.com/rockvick1997-lang/Tweet_xt/settings/secrets/actions"
+            target="_blank" rel="noreferrer noopener">Open the Actions secrets page for Tweet_xt</a>
+            · how to find the two cookies: <code>SETUP_ACTIONS.md</code> in the public repo.</p>
+        </div>
       </section>
 
       <!-- ---------------------------------------------------------- accounts -->
@@ -198,8 +307,10 @@
     </main>
 
     <footer class="footer">
-      <p><strong>Sample data only.</strong> The scraper, the watcher and the account pool run in the
-      Flask app in the repo, against public data only — automated collection is against x.com's ToS.</p>
+      <p><strong>Public dashboard.</strong> Records come from a scheduled GitHub Actions job that runs the
+      scraper in the private repo against public data only, and are published encrypted: only the passphrase
+      opens them. X cookies live in repository secrets, never on this page. Automated collection is
+      against x.com's ToS.</p>
     </footer>
   </div>
 </div>

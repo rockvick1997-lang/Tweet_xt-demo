@@ -1,10 +1,10 @@
 /* One state object for the whole dashboard, plus a tiny subscription bus.
    Render functions read from here; nothing writes to the DOM outside a render. */
 
-export const VIEWS = ["scrape", "results", "analytics", "accounts", "watch"];
+export const VIEWS = ["data", "results", "analytics", "credentials", "accounts", "watch"];
 
 export const state = {
-  view: "scrape",
+  view: "data",
   kind: "tweet",          // tweet | user | geo
   records: [],
   results: {

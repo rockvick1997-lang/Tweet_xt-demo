@@ -1,121 +1,103 @@
-# Tweet_xt static demo
+# Tweet_xt dashboard, published on GitHub Pages
 
-This folder is the Tweet_xt dashboard rebuilt as a plain static site: `index.html`,
-one stylesheet, seven ES modules plus an entry script, two JSON fixtures and the escaping test. No Flask,
-no Python, no server-side route, no build step and no npm. It is the same frontend as
-the Flask app with the `/api/*` calls removed, so it can be published on a free
-static host such as GitHub Pages.
+A plain static site: `index.html`, one stylesheet, eight ES modules and an entry script, plus one
+encrypted data file. No Flask, no Python, no server-side route, no build step, no npm, no CDN.
 
-The Flask app, the scraper, the watcher and the account pool in the repo are
-untouched by this build. This folder is an addition, not a replacement.
+It exists because GitHub Pages can serve files but cannot run the Flask app. The Flask app, the
+scraper, the watcher and the account pool live in the private `Tweet_xt` repository and are
+untouched by this build.
 
-## Run it locally
+## How data gets here
 
-```bash
-cd site
-python3 -m http.server 8000
-# open http://127.0.0.1:8000/
-```
+1. The **Scrape, encrypt and publish** workflow in the private `Tweet_xt` repo runs on a schedule
+   (every six hours) and on demand. It builds an `accounts.db` from the `X_ACCOUNTS` secret, runs
+   `xscrape.py` with the query in `scrape_config.json`, and turns the output into the record shape
+   this dashboard reads.
+2. It encrypts that JSON with the `X_DATA_PASSPHRASE` secret: AES-256-GCM, key derived by
+   PBKDF2-HMAC-SHA256 at 600,000 iterations with a fresh random salt and nonce per file.
+3. It commits only the ciphertext to this repository as `data/latest.enc.json`, using a
+   fine-grained token limited to this repo. The plaintext is deleted on the runner.
+4. Pages redeploys, and the site serves the new ciphertext.
 
-Open it over HTTP, not with `file://`. The browser refuses `fetch()` for local files,
-so the two fixtures would not load and Results would stay empty.
+Setup steps: `SETUP_ACTIONS.md`.
+
+## The login page
+
+The shell of this site is public. The records are not.
+
+- The page asks for the passphrase, derives the key with WebCrypto and decrypts
+  `data/latest.enc.json` in the browser. Nothing about the passphrase is sent anywhere.
+- A wrong passphrase fails the AES-GCM tag check and the page says so. There is no partial output
+  and no hint beyond "that did not decrypt".
+- The unlocked records live in this tab's `sessionStorage` until **Lock** or until the tab closes.
+  The passphrase and the derived key are never written to storage, and nothing is written to
+  `localStorage`.
+- If the file is missing or still the empty placeholder, the login page says the scheduled job has
+  not published anything yet, instead of showing a broken dashboard.
 
 ## What works
 
 | Area | Behaviour |
 | --- | --- |
-| Results | Sortable, filterable, paginated table, column picker, row expansion with every field, media strip. 300 sample tweets or 120 sample profiles. |
-| Downloads | JSONL, CSV and JSON, built in the browser from the loaded records. No server call. |
-| Analytics | Every tab, computed from the loaded records: activity (per day, weekday by hour), engagement, entities, content, geo for tweets; audience, verification and account age for profiles. |
-| Navigation | Sidebar, hash routing (`#/results`, `#/analytics`), keyboard support, mobile layout. |
-| Data | Both fixtures are fetched once when the page opens and the tweets are shown immediately. The two buttons on the Scrape view switch between the fixtures. |
-| Assets | Every path is relative (`app.css`, `app.js`, `js/*.js`, `fixtures/*.json`), so the site works from `https://<user>.github.io/<repo>/` as well as from a domain root. |
+| Login | Passphrase gate with a plain error on failure, and a Lock control in the top bar. |
+| Results | Sortable, filterable, paginated table, column picker, row expansion with every field, media strip. |
+| Downloads | JSONL, CSV and JSON, built in the browser from the loaded records. |
+| Analytics | Every tab, computed from the loaded records: activity, engagement, entities, content, geo. |
+| Data source | Last updated, record count, the query, a link to the Actions run that wrote the file, and how the pipeline works. |
+| Credentials | Behind the login: formats a handle plus `auth_token` and `ct0` into the exact `X_ACCOUNTS` value, with a copy button and a link to the repo's secret settings. Stores nothing, sends nothing. |
+| Assets | Every path is relative, so the site works from `https://<user>.github.io/<repo>/`. |
 
 ## What is intentionally unavailable
 
-There is no backend, so three views cannot do their job. They render a notice saying
-so instead of controls that look live:
-
 | View | Why |
 | --- | --- |
-| Scrape | Needs `app.py`'s job runner and a twscrape account pool. No form, no progress bar, no job states. |
-| Accounts | Needs `accounts.db` on the machine running the app. No pool cards, no doctor report, nothing that could touch a cookie. |
-| Watch | Needs the watcher thread inside the Flask process plus SMTP settings. No Start, Check now, test email or live log. |
+| Scrape | Needs `app.py`'s job runner and a twscrape account pool. No form, no progress bar. |
+| Accounts | Needs `accounts.db` on the machine running the app. No pool cards, no doctor report. |
+| Watch | Needs the watcher thread plus SMTP settings. No Start, no check-now, no live log. |
 
-Nothing in this build contacts x.com, sends mail, or reads a credential. The top bar
-says `Static demo` and never shows a job state.
+Nothing in this build contacts x.com, sends mail, or reads a credential from the page. The only
+network request it makes is for `data/latest.enc.json`; expanding a row may fetch that tweet's media
+from x.com's CDN.
 
-## Publish it free on GitHub Pages
+## What the encryption does and does not cover
 
-GitHub Pages on a private repository needs a paid plan, so the demo needs its own
-public repository. Keep `Tweet_xt` private and publish this folder separately.
+Covered: the record contents, the X cookies, and the passphrase.
 
-1. Create a public repository, for example `Tweet_xt-demo`. No template, no README,
-   no license, no `.gitignore`, so the files land at the root.
-2. Upload the contents of this folder (not the folder itself) to the root of `main`:
-   `index.html`, `app.css`, `app.js`, `js/`, `fixtures/`, `tests/`, `.nojekyll`.
-3. Repository Settings, then Pages. Source: **Deploy from a branch**, branch `main`,
-   folder `/ (root)`. Save.
-4. The site appears at `https://<user>.github.io/Tweet_xt-demo/` within a minute or
-   two. The first deploy sometimes takes longer.
+Not covered: the fact and timing of each run (the commit history here is public), anyone you give
+the passphrase to, and a device that is already compromised while the page is unlocked. The page
+shell is public and auditable by design.
 
-If you would rather keep everything in one place, the same folder also works as a
-`docs/` directory: copy it to `docs/` in the public repo and set Pages to
-`main` / `/docs`. `.nojekyll` is included so Pages serves the files as they are
-instead of running them through Jekyll.
+## Run it locally
 
-What gets published: the dashboard, its CSS and JS, the two synthetic fixtures and the
-escaping test. No credentials, no `accounts.db`, no `.env`, no `watch.json`, no
-cookies. The fixtures are generated sample data, not scraped posts.
+```bash
+cd Tweet_xt-demo
+python3 -m http.server 8000
+# open http://127.0.0.1:8000/
+```
 
-## Notes
-
-- **Sample media.** Expanded tweet rows show media placeholders hosted on
-  `picsum.photos`, which is what the fixture URLs point at. Those thumbnails need a
-  network connection; nothing else on the page does. Everything is local apart from
-  them: no CDN, no fonts, no analytics.
-- **The data is fixed.** The fixtures ship with the page, so the numbers are the same
-  for every visitor. There is no way to load your own records here; that is what the
-  Flask app is for.
-- **Charts** are hand-rolled SVG in `js/charts.js`, unchanged from the Flask build.
-
-## Verification (12 Dec 2026)
-
-Served with `python3 -m http.server` from a parent folder, so the page loaded at
-`/Tweet_xt-pages/` the way a GitHub Pages project site is served, in Chrome 157.
-
-- Zero console errors, zero exceptions, zero failed requests, zero HTTP 4xx/5xx while
-  loading and driving every view.
-- 11 requests total, all same-origin: 1 stylesheet, 8 scripts, 2 fixtures. No external
-  requests until a row is expanded, which fetches the picsum placeholder for its media.
-- Fixtures load on startup: 300 sample tweets, then 120 sample profiles after the
-  switch. Nav badge and top bar follow the loaded set.
-- Results: 25 rows per page over 12 pages, sorting, filtering (`climate` narrows the
-  set and clears back), column picker hides and restores a column, row expansion shows
-  every field, downloads produced 69 KB JSONL, 38 KB CSV and 87 KB JSON.
-- Analytics: all five tweet tabs and all three profile tabs render with no empty
-  charts. Weekday by hour heatmap draws 168 cells.
-- Accounts and Watch: notice only, zero buttons, zero inputs.
-- Mobile 390x844: no horizontal page overflow on Scrape, Results or Analytics.
-- `node tests/escape_test.mjs` passes all 6 checks, and a record whose text is
-  `<img src=x onerror=alert(1)>` renders as literal text in the table: 0 `img`
-  elements, 0 `[onerror]` elements in the document.
+Use HTTP, not `file://`: the browser refuses `fetch()` for local files. To see a populated
+dashboard, put a real encrypted file at `data/latest.enc.json` (produced by
+`scripts/encrypt_payload.py` in the private repo) and unlock it with the passphrase it was encrypted
+with.
 
 ## Files
 
 ```
-index.html                 the shell, with the Accounts and Watch notices inline
-app.css                    unchanged from the Flask build
-app.js                     entry point, hash routing, loads the fixtures at boot
-js/api.js                  static adapter: reads fixtures/, no /api/* anywhere
-js/scrape.js               the static notice plus the sample-data switcher
+index.html                 the shell, the login gate, the Accounts and Watch notices
+app.css                    the dashboard styles, plus the gate and credentials panel
+app.js                     entry point: gate first, then navigation and hash routing
+js/api.js                  reads data/latest.enc.json, relative to the page
+js/crypto.js               PBKDF2 + AES-GCM decryption with WebCrypto
+js/session.js              the unlocked payload, in sessionStorage only
+js/gate.js                 the login screen: no-data, wrong-passphrase and unlock states
+js/data.js                 the Data source view and the top-bar status
+js/credentials.js          formats the X_ACCOUNTS value, stores nothing
 js/state.js                the shared state object
 js/dom.js                  esc(), element builders, formatters, dates, downloads
 js/charts.js               bars, columns, heatmap, donut, stacked bar, SVG scatter
 js/results.js              table, column picker, row expansion, JSONL/CSV/JSON
 js/analytics.js            every metric and chart
-fixtures/sample_tweets.json   300 synthetic tweet records
-fixtures/sample_profiles.json 120 synthetic profile records
+data/latest.enc.json       the encrypted payload, or the empty placeholder
 tests/escape_test.mjs      escaping check, plain Node, no dependencies
 .nojekyll                  serve the files as they are on GitHub Pages
 ```

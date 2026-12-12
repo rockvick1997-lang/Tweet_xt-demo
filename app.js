@@ -1,18 +1,21 @@
-/* Entry point for the static build: boots the views, owns navigation and hash routing.
-   Two differences from the Flask frontend: the fixtures are loaded at startup rather
-   than behind a button, and there is no Accounts or Watch view to load because both
-   need a server. Their notices are plain markup in index.html. */
+/* Entry point for the live build: the gate first, then the dashboard.
+   Nothing renders until the encrypted file has been decrypted with the passphrase, and
+   locking wipes the in-tab copy and returns to the gate. */
 
 import { $, $$ } from "./js/dom.js";
 import { state, VIEWS, setView, subscribe } from "./js/state.js";
-import * as scrape from "./js/scrape.js";
+import * as data from "./js/data.js";
 import * as results from "./js/results.js";
 import * as analytics from "./js/analytics.js";
+import * as credentials from "./js/credentials.js";
+import * as gate from "./js/gate.js";
+import * as session from "./js/session.js";
 
 const TITLES = {
-  scrape: ["Scrape", "What this static build is, and which sample data it shows."],
+  data: ["Data source", "Where these records come from and when they last landed."],
   results: ["Results", "Sort, filter and expand the loaded records."],
   analytics: ["Analytics", "What the loaded records add up to."],
+  credentials: ["Credentials", "Build the X_ACCOUNTS secret value without storing it anywhere."],
   accounts: ["Accounts", "Account pool health, without exposing cookies."],
   watch: ["Watch", "Poll handles on an interval and email new posts."],
 };
@@ -70,6 +73,7 @@ function applyView() {
   if (viewFromHash() !== state.view) history.replaceState(null, "", `#/${state.view}`);
   if (state.view === "results") results.render();
   if (state.view === "analytics") analytics.render();
+  if (state.view === "data") data.paint();
 }
 
 function updateNavCount() {
@@ -80,32 +84,59 @@ function updateNavCount() {
   badge.textContent = count > 9999 ? `${Math.round(count / 1000)}k` : String(count);
 }
 
+function unlock(payload) {
+  data.setPayload(payload);
+  updateNavCount();
+  const initial = viewFromHash();
+  if (initial) state.view = initial;
+  document.body.classList.remove("locked");
+  results.render();
+  analytics.render();
+  applyView();
+}
+
+async function lock() {
+  session.clear();
+  credentials.clearFields();
+  data.reset();
+  updateNavCount();
+  state.view = "data";
+  history.replaceState(null, "", "#/data");
+  // Re-read the encrypted file so the gate states the truth after a lock, not a guess.
+  await gate.refresh();
+  const pass = $("#gate-pass");
+  if (pass) pass.focus();
+}
+
 async function boot() {
   wireNav();
-
   results.init();
   analytics.init();
+  credentials.init();
 
   subscribe((scope) => {
     if (scope === "records") {
       updateNavCount();
-      scrape.renderJobStrip();
+      data.renderJobStrip();
       if (state.view === "results") results.render();
       if (state.view === "analytics") analytics.render();
     }
     if (scope === "view") applyView();
   });
 
-  const initial = viewFromHash();
-  if (initial) state.view = initial;
+  const lockBtn = $("#lock-btn");
+  if (lockBtn) lockBtn.addEventListener("click", lock);
 
-  results.render();
-  analytics.render();
-  applyView();
+  const restored = session.load();
+  if (restored) {
+    unlock(restored);
+    return;
+  }
 
-  // Loads both fixtures from ./fixtures/ and shows the tweets straight away.
-  await scrape.init();
-  updateNavCount();
+  await gate.init((payload) => {
+    session.save(payload);
+    unlock(payload);
+  });
 }
 
 if (document.readyState === "loading") {
