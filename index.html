@@ -123,7 +123,7 @@
               <p class="hint">A scheduled GitHub Actions job scrapes X and publishes
               <code>data/latest.enc.json</code>, encrypted, to this repository.</p>
             </div>
-            <button type="button" class="btn ghost sm" id="data-refresh">Reload</button>
+            <button type="button" class="btn ghost sm" id="data-refresh">Check for newer data</button>
           </div>
 
           <dl class="facts">
@@ -143,8 +143,11 @@
             <p class="hint">Three steps, none of them on this page.</p>
           </div>
           <ol class="plain-list">
-            <li>The <strong>Scrape to demo site</strong> workflow in the private <code>Tweet_xt</code>
-            repository runs on a schedule, and on demand from the Actions tab.</li>
+            <li>The <strong>Publish passphrase check</strong> workflow in the private <code>Tweet_xt</code>
+            repository publishes <code>data/check.enc.json</code>: a fixed marker encrypted with your
+            passphrase, so this page can verify it and open the dashboard before any data exists.</li>
+            <li>The <strong>Scrape to demo site</strong> workflow runs on a schedule, and on demand from the
+            Actions tab.</li>
             <li>It builds an <code>accounts.db</code> from the <code>X_ACCOUNTS</code> repository secret,
             runs <code>xscrape.py</code> with the query in <code>scrape_config.json</code>, and turns the
             result into the record shape this dashboard reads.</li>

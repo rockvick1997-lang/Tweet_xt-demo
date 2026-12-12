@@ -9,15 +9,18 @@ untouched by this build.
 
 ## How data gets here
 
-1. The **Scrape, encrypt and publish** workflow in the private `Tweet_xt` repo runs on a schedule
-   (every six hours) and on demand. It builds an `accounts.db` from the `X_ACCOUNTS` secret, runs
-   `xscrape.py` with the query in `scrape_config.json`, and turns the output into the record shape
-   this dashboard reads.
-2. It encrypts that JSON with the `X_DATA_PASSPHRASE` secret: AES-256-GCM, key derived by
+1. The **Publish passphrase check** workflow in the private `Tweet_xt` repo encrypts a fixed marker
+   with the `X_DATA_PASSPHRASE` secret and publishes it as `data/check.enc.json`. That is what lets
+   the site verify a passphrase and open the dashboard before any records exist, so the Credentials
+   panel is reachable on a fresh install.
+2. The **Scrape to demo site** workflow runs on a schedule (every six hours) and on demand. It
+   builds an `accounts.db` from the `X_ACCOUNTS` secret, runs `xscrape.py` with the query in
+   `scrape_config.json`, and turns the output into the record shape this dashboard reads.
+3. It encrypts that JSON with the same `X_DATA_PASSPHRASE` secret: AES-256-GCM, key derived by
    PBKDF2-HMAC-SHA256 at 600,000 iterations with a fresh random salt and nonce per file.
-3. It commits only the ciphertext to this repository as `data/latest.enc.json`, using a
+4. It commits only the ciphertext to this repository as `data/latest.enc.json`, using a
    fine-grained token limited to this repo. The plaintext is deleted on the runner.
-4. Pages redeploys, and the site serves the new ciphertext.
+5. Pages redeploys, and the site serves the new ciphertext.
 
 Setup steps: `SETUP_ACTIONS.md`.
 
@@ -32,8 +35,10 @@ The shell of this site is public. The records are not.
 - The unlocked records live in this tab's `sessionStorage` until **Lock** or until the tab closes.
   The passphrase and the derived key are never written to storage, and nothing is written to
   `localStorage`.
-- If the file is missing or still the empty placeholder, the login page says the scheduled job has
-  not published anything yet, instead of showing a broken dashboard.
+- If the file is missing or still the empty placeholder, the login page says so and names the
+  workflow that publishes it, instead of showing a broken dashboard.
+- If only `data/check.enc.json` exists, the passphrase is verified against that marker and the
+  dashboard opens with empty views, so Credentials can be used before the first scrape.
 
 ## What works
 
@@ -98,6 +103,7 @@ js/charts.js               bars, columns, heatmap, donut, stacked bar, SVG scatt
 js/results.js              table, column picker, row expansion, JSONL/CSV/JSON
 js/analytics.js            every metric and chart
 data/latest.enc.json       the encrypted payload, or the empty placeholder
+data/check.enc.json        the encrypted passphrase marker, or the empty placeholder
 tests/escape_test.mjs      escaping check, plain Node, no dependencies
 .nojekyll                  serve the files as they are on GitHub Pages
 ```

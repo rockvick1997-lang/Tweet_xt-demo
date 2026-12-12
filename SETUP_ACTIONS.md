@@ -3,18 +3,51 @@
 The site at <https://rockvick1997-lang.github.io/Tweet_xt-demo/> ships no sample records and no
 plaintext data. It shows a login page. A scheduled GitHub Actions job in the private `Tweet_xt`
 repository scrapes X, encrypts the result with your passphrase, and commits only the ciphertext
-here as `data/latest.enc.json`. The page decrypts that file in your browser.
+here. The page decrypts it in your browser.
 
-Three secrets on your side. Nothing below needs a cookie or a passphrase to pass through anyone else.
+The order below matters: the passphrase check comes first, because it is what opens the dashboard
+so the Credentials panel can format your cookie secret for you.
 
-## 1. `X_ACCOUNTS`: your X cookies
+## 1. `X_DATA_PASSPHRASE`: the passphrase that encrypts everything
 
-Open the dashboard, unlock it, and use the **Credentials** tab: type the handle, `auth_token`
-and `ct0`, press **Build the secret value**, press **Copy**. That gives you the exact JSON the
-workflow reads. The panel stores nothing and sends nothing; it only formats the value for you.
+In the **private** `Tweet_xt` repository: **Settings → Secrets and variables → Actions → New
+repository secret**. Name: `X_DATA_PASSPHRASE`. Value: a long passphrase, at least 12 characters;
+a line of several random words is better and easier to type. You will type the same passphrase into
+the site.
 
-Then, in the **private** `Tweet_xt` repository: **Settings → Secrets and variables → Actions →
-New repository secret**. Name it `X_ACCOUNTS` and paste the value:
+- It is the only thing that can decrypt what gets published.
+- Anyone who has it can read your scraped data, and nobody can recover it if you lose it. Losing it
+  costs one thing: set a new secret, re-run the passphrase check, and the next scrape re-encrypts.
+- Do not reuse a password from anywhere else, and do not paste it into chat.
+
+## 2. `DEMO_PUSH_TOKEN`: permission to write to the public repo
+
+The job runs in the private repo but has to commit files to the public one.
+
+1. GitHub → your avatar → **Settings → Developer settings → Personal access tokens →
+   Fine-grained tokens → Generate new token**.
+2. **Repository access:** Only select repositories → `Tweet_xt-demo`.
+3. **Permissions → Repository permissions → Contents: Read and write.** Nothing else.
+4. **Expiration:** 90 days is sensible; you will make a new one when it lapses.
+5. In the **private** `Tweet_xt` repo, add a secret named `DEMO_PUSH_TOKEN` with that value.
+
+## 3. Publish the passphrase check, then unlock the site
+
+**Actions → Publish passphrase check → Run workflow.** It takes under a minute and publishes
+`data/check.enc.json`: a fixed marker encrypted with your passphrase, in the same format as the data.
+It needs only the two secrets above.
+
+Then open <https://rockvick1997-lang.github.io/Tweet_xt-demo/>, type the passphrase and press
+**Unlock**. The dashboard opens with empty views, which is expected: no scrape has run yet.
+
+## 4. `X_ACCOUNTS`: your X cookies, built by the dashboard
+
+With the dashboard unlocked, open the **Credentials** tab: type the handle, `auth_token` and `ct0`,
+press **Build the secret value**, press **Copy**. That gives you the exact JSON the workflow reads.
+The panel stores nothing and sends nothing; it only formats the value.
+
+Back in the **private** `Tweet_xt` repo: **Settings → Secrets and variables → Actions → New
+repository secret**. Name it `X_ACCOUNTS` and paste the value:
 
 ```json
 [{"username": "your_handle", "cookies": "auth_token=...; ct0=..."}]
@@ -28,29 +61,7 @@ Treat those two cookies as your password. Anyone holding them is signed in as yo
 of x.com invalidates them. They belong in the repository secret and nowhere else: not in this page,
 not in chat, not in a file in either repository.
 
-## 2. `X_DATA_PASSPHRASE`: the passphrase that encrypts the data
-
-In the same place, add a second secret named `X_DATA_PASSPHRASE`. Pick a long passphrase (at least
-12 characters; a line of several random words is better and easier to type). You will type the same
-passphrase into the site's login page.
-
-- It is the only thing that can decrypt `data/latest.enc.json`.
-- Anyone who has it can read your scraped data; nobody, including me, can recover it if you lose it.
-  Losing it costs one thing: set a new passphrase secret and the next run re-encrypts with it.
-- Do not reuse a password from anywhere else, and do not paste it into chat.
-
-## 3. `DEMO_PUSH_TOKEN`: permission to write to the public repo
-
-The job runs in the private repo but has to commit one file to the public one.
-
-1. GitHub → your avatar → **Settings → Developer settings → Personal access tokens →
-   Fine-grained tokens → Generate new token**.
-2. **Repository access:** Only select repositories → `Tweet_xt-demo`.
-3. **Permissions → Repository permissions → Contents: Read and write.** Nothing else.
-4. **Expiration:** 90 days is sensible; you will make a new one when it lapses.
-5. In the **private** `Tweet_xt` repo, add a secret named `DEMO_PUSH_TOKEN` with that value.
-
-## 4. Check what gets scraped (optional)
+## 5. Check what gets scraped (optional)
 
 `scrape_config.json` in the private repo decides it:
 
@@ -71,22 +82,21 @@ The job runs in the private repo but has to commit one file to the public one.
 
 Edit it on GitHub and commit, or change it locally and push.
 
-## 5. Run it once by hand
+## 6. Run the scrape
 
-**Actions → Scrape, encrypt and publish → Run workflow → Run workflow.** Leave the two inputs blank
-to use `scrape_config.json`. The run takes a couple of minutes.
+**Actions → Scrape to demo site → Run workflow → Run workflow.** Leave the two inputs blank to use
+`scrape_config.json`. The run takes a couple of minutes.
 
-## 6. Open the site and unlock it
+## 7. Reload and unlock
 
-Reload <https://rockvick1997-lang.github.io/Tweet_xt-demo/>, type your passphrase, press **Unlock**.
-The dashboard stays unlocked in that tab until you press **Lock** or close it. After that the job
-runs on its own every six hours.
+Reload the site and unlock it again. Results and Analytics now have records, and the Data view shows
+when they landed. After that the job runs on its own every six hours.
 
 ## If the first run fails
 
+- **`X_DATA_PASSPHRASE` missing or too short:** the encrypt step stops before publishing anything.
 - **`X_ACCOUNTS` missing or unreadable:** the step names the problem without printing the value.
   Re-paste the JSON; it must be valid JSON with `username` and `cookies`.
-- **`X_DATA_PASSPHRASE` missing or too short:** the encrypt step stops before publishing anything.
 - **The scrape returns nothing, or logs 401/403:** X often refuses datacenter IPs, and GitHub's
   runners are datacenter IPs. That is the main risk here. Try later, add a second account, or run
   the same command from your own machine:
@@ -95,27 +105,27 @@ runs on its own every six hours.
   `requirements.txt`. Pin the version you use locally (`pip show twscrape`) into `requirements.txt`.
 - **Scheduled runs stop after two months:** GitHub disables a schedule on a repository with no
   activity for 60 days. Any commit re-enables it; the manual run always works.
+- **You changed the passphrase:** run **Publish passphrase check** again so the site can verify the
+  new one, then let the next scrape publish re-encrypted data.
 
 ## What this design protects, and what it does not
 
 Protected:
 
-- The scraped records. They are AES-256-GCM encrypted with a key derived from your passphrase by
-  PBKDF2-HMAC-SHA256 (600,000 iterations, random salt and nonce per file). The ciphertext is public;
-  without the passphrase it is not readable, and a wrong passphrase is rejected by the GCM tag, not
-  guessed at by the page.
+- The scraped records. AES-256-GCM with a key derived from your passphrase by PBKDF2-HMAC-SHA256
+  (600,000 iterations, random salt and nonce per file). The ciphertext is public; without the
+  passphrase it is not readable, and a wrong passphrase is rejected by the GCM tag, not guessed at.
 - The X cookies. They exist only in the repository secret, are used on the runner, and are never
-  written into the repository, the published site, or any log.
+  written into the repository, the published site or any log.
 - The passphrase. It is never sent to a server. The page derives the key locally with WebCrypto and
   keeps only the decrypted records, in this tab's sessionStorage, until you lock.
 
 Not protected:
 
-- The fact that a scrape ran, and roughly when. The commit history of the public repo is public, so
-  the timing of each published file is visible even though its contents are not.
-- Anyone you give the passphrase to. The encryption protects the data from strangers, not from
-  people you trust with the key.
-- A compromised device. If malware can read your browser, it can read the decrypted page while it is
+- The fact that a run happened, and roughly when. The commit history of the public repo is public,
+  so the timing of each published file is visible even though its contents are not.
+- Anyone you give the passphrase to.
+- A compromised device: if malware can read your browser, it can read the decrypted page while it is
   unlocked.
-- The page shell itself: HTML, CSS, JavaScript and the login screen are public and auditable by
+- The page shell itself. HTML, CSS, JavaScript and the login screen are public and auditable by
   anyone. That is the point of encrypting the data instead of hiding the page.

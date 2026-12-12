@@ -1,6 +1,6 @@
 /* Entry point for the live build: the gate first, then the dashboard.
-   Nothing renders until the encrypted file has been decrypted with the passphrase, and
-   locking wipes the in-tab copy and returns to the gate. */
+   Nothing renders until the passphrase has opened either the encrypted records or the
+   passphrase check blob, and locking wipes the in-tab copy and returns to the gate. */
 
 import { $, $$ } from "./js/dom.js";
 import { state, VIEWS, setView, subscribe } from "./js/state.js";
@@ -84,8 +84,8 @@ function updateNavCount() {
   badge.textContent = count > 9999 ? `${Math.round(count / 1000)}k` : String(count);
 }
 
-function unlock(payload) {
-  data.setPayload(payload);
+function unlock(payload, { shell = false } = {}) {
+  data.setPayload(payload, { shell });
   updateNavCount();
   const initial = viewFromHash();
   if (initial) state.view = initial;
@@ -102,7 +102,7 @@ async function lock() {
   updateNavCount();
   state.view = "data";
   history.replaceState(null, "", "#/data");
-  // Re-read the encrypted file so the gate states the truth after a lock, not a guess.
+  // Re-read the encrypted files so the gate states the truth after a lock, not a guess.
   await gate.refresh();
   const pass = $("#gate-pass");
   if (pass) pass.focus();
@@ -127,15 +127,18 @@ async function boot() {
   const lockBtn = $("#lock-btn");
   if (lockBtn) lockBtn.addEventListener("click", lock);
 
+  const checkBtn = $("#data-refresh");
+  if (checkBtn) checkBtn.addEventListener("click", () => data.checkForNew());
+
   const restored = session.load();
   if (restored) {
-    unlock(restored);
+    unlock(restored.payload, { shell: restored.shell });
     return;
   }
 
-  await gate.init((payload) => {
-    session.save(payload);
-    unlock(payload);
+  await gate.init((payload, options) => {
+    session.save(payload, options);
+    unlock(payload, options);
   });
 }
 

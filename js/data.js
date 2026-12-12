@@ -1,19 +1,23 @@
 /* Data view for the live build. There is no scrape form and no job here: this page shows
    what the last scheduled run published, and where it came from. The payload arrives
-   already decrypted from the gate, so nothing in this module touches the network. */
+   already decrypted from the gate, so the only network call in this module is the
+   "is there newer data?" check, which reads the file and compares a stamp. */
 
 import { $, fmtInt, setStatus } from "./dom.js";
 import { state, setRecords } from "./state.js";
+import { getLatest, stampOf } from "./api.js";
 
 let current = null;
+let shellOnly = false;
 
 export function meta() {
   return current;
 }
 
-/** Hand the decrypted payload to the dashboard. */
-export function setPayload(payload) {
+/** Hand the decrypted payload to the dashboard. shell = opened with the check blob only. */
+export function setPayload(payload, { shell = false } = {}) {
   current = payload && typeof payload === "object" ? payload : null;
+  shellOnly = !!shell;
   const rows = current && Array.isArray(current.records) ? current.records : [];
   setRecords(rows, "tweet");
   paint();
@@ -21,6 +25,7 @@ export function setPayload(payload) {
 
 export function reset() {
   current = null;
+  shellOnly = false;
   setRecords([], "tweet");
   paint();
 }
@@ -46,7 +51,7 @@ export function paint() {
   const count = state.records.length;
 
   const updated = $("#data-updated");
-  if (updated) updated.textContent = current ? stamp(current.generated_at) : "never";
+  if (updated) updated.textContent = current && current.generated_at ? stamp(current.generated_at) : "never";
   const countCell = $("#data-count");
   if (countCell) countCell.textContent = `${fmtInt(count)} record${count === 1 ? "" : "s"}`;
   const queryCell = $("#data-query");
@@ -68,13 +73,43 @@ export function paint() {
   }
 
   const status = $("#data-status");
-  if (!count) {
+  if (shellOnly) {
+    setStatus(
+      status,
+      "No scrape has published records yet. This dashboard is unlocked so you can use Credentials; Results and Analytics fill in after the first run.",
+      "warn",
+    );
+  } else if (!count) {
     setStatus(status, "The encrypted file opened but holds no records. The next run should fill it.", "warn");
   } else {
     setStatus(status, `${fmtInt(count)} records published ${stamp(current && current.generated_at)}.`, "ok");
   }
 
   renderJobStrip();
+}
+
+/** Ask whether a newer encrypted file has been published since this tab unlocked. */
+export async function checkForNew() {
+  const status = $("#data-status");
+  setStatus(status, "Checking data/latest.enc.json…");
+  let fresh;
+  try {
+    fresh = await getLatest();
+  } catch (err) {
+    setStatus(status, `Could not read data/latest.enc.json: ${err.message}`, "err");
+    return;
+  }
+  const freshStamp = stampOf(fresh);
+  const loadedStamp = current && current.stamp ? current.stamp : null;
+  if (!freshStamp) {
+    setStatus(status, "No encrypted records have been published yet. This tab is unlocked with the passphrase check only.", "warn");
+    return;
+  }
+  if (freshStamp === loadedStamp) {
+    setStatus(status, `Already showing the newest published file (${fmtInt(state.records.length)} records).`, "ok");
+    return;
+  }
+  setStatus(status, "A newer run has been published. Press Lock, then unlock again to load it in this tab.", "warn");
 }
 
 /** The top bar states what is loaded and when it landed; nothing here can run a job. */
@@ -85,7 +120,7 @@ export function renderJobStrip() {
   if (dot) dot.className = `dot ${count ? "done" : "idle"}`;
   if (!label) return;
   if (!count) {
-    label.textContent = "Unlocked · no records in this file";
+    label.textContent = shellOnly ? "Unlocked · no records published yet" : "Unlocked · no records in this file";
     return;
   }
   label.textContent = `Unlocked · ${fmtInt(count)} records · ${shortStamp(current && current.generated_at)}`;
